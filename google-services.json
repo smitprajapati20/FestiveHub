@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "402746845463",
+    "project_id": "festivehub-56147",
+    "storage_bucket": "festivehub-56147.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:402746845463:android:97c6b052655fcfc5f0af52",
+        "android_client_info": {
+          "package_name": "com.example.festivehub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDtXT7rj0Op5InjC873Uaih3mLMQWxgns"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

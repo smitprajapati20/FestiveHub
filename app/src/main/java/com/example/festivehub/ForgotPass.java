@@ -59,8 +59,8 @@ public class ForgotPass extends AppCompatActivity {
 
             }
             else {
-                String change = "UPDATE user SET password = '"+newPass+"' WHERE email = '"+email+"'";
-                db.execSQL(change);
+//                String change = "UPDATE user SET password = '"+newPass+"' WHERE email = '"+email+"'";
+//                db.execSQL(change);
                 Toast.makeText(ForgotPass.this,"Pass Changed Successfully",Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(ForgotPass.this,Login.class));
             }

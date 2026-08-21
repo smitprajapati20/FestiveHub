@@ -15,14 +15,14 @@
         android:layout_height="300dp"
         android:layout_gravity="center"
         android:layout_marginTop="260dp"
-        android:src="@drawable/headphone" />
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="FestiveHub"
-        android:textStyle="bold"
-        android:layout_gravity="center"
-        android:textSize="45dp"
-        android:textColor="@color/black"/>
+        android:src="@drawable/logo" />
+    <!--    <TextView-->
+<!--        android:layout_width="wrap_content"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:text="FestiveHub"-->
+<!--        android:textStyle="bold"-->
+<!--        android:layout_gravity="center"-->
+<!--        android:textSize="45dp"-->
+<!--        android:textColor="@color/black"/>-->
 
 </LinearLayout>

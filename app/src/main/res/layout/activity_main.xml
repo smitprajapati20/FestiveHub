@@ -14,7 +14,7 @@
         android:textStyle="bold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="50dp"
+        android:layout_marginTop="30dp"
         android:layout_marginRight="20dp"
         android:textSize="18dp"
         android:background="@drawable/custom_username"
@@ -51,7 +51,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="130dp">
+        android:layout_marginTop="110dp">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="170dp"
@@ -70,7 +70,7 @@
                     android:src="@drawable/headphone"/>
 
                 <Button
-                    android:id="@+id/category"
+                    android:id="@+id/events"
                     app:backgroundTint="@null"
                     android:background="@drawable/custom_button"
                     android:layout_width="120dp"
