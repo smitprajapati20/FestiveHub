@@ -1,6 +1,9 @@
 package com.example.festivehub;
 
+import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.util.Patterns;
@@ -17,7 +20,7 @@ public class SignUp extends AppCompatActivity {
     EditText name_S,email_S,contact_S,password_S,confirm_password_S;
     TextView sug_Login;
     Button signUp_S;
-
+    SharedPreferences sp;
     SQLiteDatabase db;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,9 +29,10 @@ public class SignUp extends AppCompatActivity {
         setContentView(R.layout.activity_sign_up);
 
         db = openOrCreateDatabase(ConstatSP.DataB,MODE_PRIVATE,null);
-
         String userTable = "CREATE TABLE IF NOT EXISTS user(userId INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(30), email VARCHAR(30), contact VARCHAR(10), password VARCHAR(30))";
         db.execSQL(userTable);
+
+        sp = getSharedPreferences(ConstatSP.DataB, MODE_PRIVATE);
 
         name_S = findViewById(R.id.SignName);
         email_S = findViewById(R.id.SignMail);
@@ -78,11 +82,29 @@ public class SignUp extends AppCompatActivity {
                 confirm_password_S.requestFocus();
             }
             else {
-                // "CREATE TABLE IF NOT EXISTS user(userId INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(30), email VARCHAR(30), contact VARCHAR(10), password VARCHAR(30))";
-                String insertUser = "INSERT INTO user VALUES(null,'"+name+"','"+email+"','"+contact+"','"+password+"')";
-                db.execSQL(insertUser);
-                startActivity(new Intent(SignUp.this, MainActivity.class));
-                Toast.makeText(this, "Welcome", Toast.LENGTH_LONG).show();
+                ContentValues values = new ContentValues();
+                values.put("name", name);
+                values.put("email", email);
+                values.put("contact", contact);
+                values.put("password", password);
+
+                long id = db.insert("user", null, values);
+
+                if (id != -1) {
+                    sp.edit()
+                            .putInt(ConstatSP.userid, (int) id)
+                            .putString(ConstatSP.name, name)
+                            .putString(ConstatSP.email, email)
+                            .putString(ConstatSP.contact, contact)
+                            .putString(ConstatSP.password, password)
+                            .apply();
+
+                    Toast.makeText(this, "Welcome " + name, Toast.LENGTH_LONG).show();
+                    startActivity(new Intent(SignUp.this, MainActivity.class));
+                    finish();
+                } else {
+                    Toast.makeText(this, "Registration failed", Toast.LENGTH_SHORT).show();
+                }
             }
         });
         sug_Login.setOnClickListener( view -> {

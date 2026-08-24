@@ -1,5 +1,6 @@
 package com.example.festivehub;
 
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
@@ -16,7 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class Profile extends AppCompatActivity {
 
     EditText name_P, email_P, contact_P, password_P, confirm_password_P;
-    Button edit_p, update_p;
+    Button edit_p, update_p, logout_m, delete_m ;
     ImageView back;
     SharedPreferences sp;
     SQLiteDatabase db;
@@ -27,10 +28,12 @@ public class Profile extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profile);
 
-        db = openOrCreateDatabase("FirstJavaDB",MODE_PRIVATE,null);
+        db = openOrCreateDatabase(ConstatSP.DataB, MODE_PRIVATE, null);
         sp = getSharedPreferences(ConstatSP.DataB, MODE_PRIVATE);
+        String email = sp.getString(ConstatSP.email, null);
 
-        String userTable = "CREATE TABLE IF NOT EXISTS user(userid INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR (30), email VARCHAR (30), contact VARCHAR (10), password VARCHAR (30))";
+
+        String userTable = "CREATE TABLE IF NOT EXISTS user(userId INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR (30), email VARCHAR (30), contact VARCHAR (10), password VARCHAR (30))";
         db.execSQL(userTable);
 
         name_P = findViewById(R.id.name_profile);
@@ -41,18 +44,35 @@ public class Profile extends AppCompatActivity {
         edit_p = findViewById(R.id.profile_btn);
         update_p = findViewById(R.id.update_profile_btn);
         back = findViewById(R.id.back);
+        logout_m = findViewById(R.id.logout);
+        delete_m = findViewById(R.id.delete_btn);
 
-        name_P.setText(sp.getString(ConstatSP.name,null));
-        email_P.setText(sp.getString(ConstatSP.email,null));
-        contact_P.setText(sp.getString(ConstatSP.contact,null));
-        password_P.setText(sp.getString(ConstatSP.password,null));
-
-//        Log.d("NAME_DEBUG", sp.getString("NAME",null));
+        name_P.setText(sp.getString(ConstatSP.name, null));
+        email_P.setText(sp.getString(ConstatSP.email, null));
+        contact_P.setText(sp.getString(ConstatSP.contact, null));
+        password_P.setText(sp.getString(ConstatSP.password, null));
 
         setData(false);
 
         back.setOnClickListener(view -> {
             startActivity(new Intent(Profile.this, MainActivity.class));
+            finish();
+        });
+
+        logout_m.setOnClickListener(view -> {
+            startActivity(new Intent(Profile.this, SignUp.class));
+            sp.edit().clear().commit();
+            Toast.makeText(this, "Logout Successful", Toast.LENGTH_SHORT).show();
+            finish();
+        });
+
+        delete_m.setOnClickListener(view -> {
+            String delete = "DELETE FROM user WHERE email= '" + email + "'";
+            db.execSQL(delete);
+            startActivity(new Intent(Profile.this, Login.class));
+            sp.edit().clear().commit();
+            Toast.makeText(this, "Profile Deleted Successfully", Toast.LENGTH_SHORT).show();
+            finish();
         });
 
         edit_p.setOnClickListener(view -> {
@@ -62,25 +82,45 @@ public class Profile extends AppCompatActivity {
             edit_p.setVisibility(View.GONE);
         });
 
-        update_p.setOnClickListener(view ->  {
-            String updateUser = "UPDATE user SET name = '" + name_P.getText().toString() + "', " +
-                    "email = '" + email_P.getText().toString() + "'," +
-                    " contact = '" + contact_P.getText().toString() + "', " +
-                    "password = '" + password_P.getText().toString() + "' " +
-                    "WHERE userid = '" + sp.getInt(ConstatSP.userid, 0) + "'";
-            db.execSQL(updateUser);
+        update_p.setOnClickListener(view -> {
+            String name = name_P.getText().toString().trim();
+//            String email = email_P.getText().toString().trim();
+            String contact = contact_P.getText().toString().trim();
+            String password = password_P.getText().toString().trim();
+            String confirmPassword = confirm_password_P.getText().toString().trim();
 
-            sp.edit().putString(ConstatSP.name, name_P.getText().toString()).commit();
-            sp.edit().putString(ConstatSP.email, email_P.getText().toString()).commit();
-            sp.edit().putString(ConstatSP.contact, contact_P.getText().toString()).commit();
-            sp.edit().putString(ConstatSP.password, password_P.getText().toString()).commit();
+            if (!password.equals(confirmPassword)) {
+                confirm_password_P.setError("Passwords do not match");
+                return;
+            }
 
-            Toast.makeText(Profile.this, "Profile Updated Successfully", Toast.LENGTH_SHORT).show();
+            ContentValues values = new ContentValues();
+            values.put("name", name);
+            values.put("email", email);
+            values.put("contact", contact);
+            values.put("password", password);
 
-            edit_p.setVisibility(View.VISIBLE);
-            confirm_password_P.setVisibility(View.GONE);
-            update_p.setVisibility(View.GONE);
-            setData(false);
+            int uId = sp.getInt(ConstatSP.userid, 0);
+            
+            int rowsAffected = db.update("user", values, "userId = ?", new String[]{String.valueOf(uId)});
+
+            if (rowsAffected > 0) {
+                sp.edit()
+                        .putString(ConstatSP.name, name)
+                        .putString(ConstatSP.email, email)
+                        .putString(ConstatSP.contact, contact)
+                        .putString(ConstatSP.password, password)
+                        .commit();
+
+                Toast.makeText(Profile.this, "Profile Updated Successfully", Toast.LENGTH_SHORT).show();
+
+                edit_p.setVisibility(View.VISIBLE);
+                confirm_password_P.setVisibility(View.GONE);
+                update_p.setVisibility(View.GONE);
+                setData(false);
+            } else {
+                Toast.makeText(Profile.this, "Update Failed: User ID not found", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
@@ -90,5 +130,4 @@ public class Profile extends AppCompatActivity {
         contact_P.setEnabled(b);
         password_P.setEnabled(b);
     }
-
 }
