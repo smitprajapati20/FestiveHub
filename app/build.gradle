@@ -4,19 +4,20 @@ plugins {
 }
 
 android {
-    namespace 'com.example.festivehub'
+    namespace = 'com.example.festivehub'
+
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId "com.example.festivehub"
-        minSdk 24
-        targetSdk 36
-        versionCode 1
-        versionName "1.0"
+        applicationId = "com.example.festivehub"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -40,4 +41,5 @@ dependencies {
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    implementation 'com.intuit.sdp:sdp-android:1.1.1'
 }

@@ -6,22 +6,24 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
 
 public class ForgotPass extends AppCompatActivity {
 
     EditText newPass_f, c_newPass_f, email_f;
     Button change_pass;
+    SQLiteDatabase db;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_forgot_pass);
+
+        db = openOrCreateDatabase("FirstJavaDB",MODE_PRIVATE,null);
+        String userTable = "CREATE TABLE IF NOT EXISTS user(userid INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR (30), email VARCHAR (30), contact VARCHAR (10), password VARCHAR (30))";
+        db.execSQL(userTable);
 
         email_f = findViewById(R.id.email_forget);
         newPass_f = findViewById(R.id.newPass_forget);
@@ -59,8 +61,8 @@ public class ForgotPass extends AppCompatActivity {
 
             }
             else {
-//                String change = "UPDATE user SET password = '"+newPass+"' WHERE email = '"+email+"'";
-//                db.execSQL(change);
+                String change = "UPDATE user SET password = '"+newPass+"' WHERE email = '"+email+"'";
+                db.execSQL(change);
                 Toast.makeText(ForgotPass.this,"Pass Changed Successfully",Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(ForgotPass.this,Login.class));
             }

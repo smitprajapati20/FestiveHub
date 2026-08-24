@@ -10,17 +10,22 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import com.example.festivehub.ConstatSP;
+import com.example.festivehub.ForgotPass;
+import com.example.festivehub.MainActivity;
+import com.example.festivehub.R;
+import com.example.festivehub.SignUp;
 
 public class Login extends AppCompatActivity {
+
     EditText email_l, pass_l;
-    TextView sug_signup_l, f_pass_l;
+    TextView  sug_signup_l, f_pass_l;
     Button login_l;
+    SQLiteDatabase db;
+    SharedPreferences sp;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,6 +33,11 @@ public class Login extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
 
+        db = openOrCreateDatabase(ConstatSP.DataB,MODE_PRIVATE,null);
+        String userTable = "CREATE TABLE IF NOT EXISTS user(userid INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR (30), email VARCHAR (30), contact VARCHAR (10), password VARCHAR (30))";
+        db.execSQL(userTable);
+
+        sp = getSharedPreferences(ConstatSP.DataB, MODE_PRIVATE);
 
         email_l = findViewById(R.id.logMail);
         pass_l = findViewById(R.id.logPass);
@@ -56,17 +66,30 @@ public class Login extends AppCompatActivity {
                 pass_l.requestFocus();
             }
             else {
+                Cursor cursor = db.rawQuery("SELECT * FROM user WHERE email = ? AND password = ?", new String[]{email, pass});
+                if(cursor.moveToFirst()){
+                    sp.edit()
+                            .putInt(ConstatSP.userid, cursor.getInt(0))
+                            .putString(ConstatSP.name, cursor.getString(1))
+                            .putString(ConstatSP.email, cursor.getString(2))
+                            .putString(ConstatSP.contact, cursor.getString(3))
+                            .putString(ConstatSP.password, cursor.getString(4))
+                            .apply();
                     startActivity(new Intent(Login.this, MainActivity.class));
                     Toast.makeText(Login.this,"Login Successful",Toast.LENGTH_SHORT).show();
                 }
+                else {
+                    Toast.makeText(Login.this,"Login Failed",Toast.LENGTH_SHORT).show();
+                }
+            }
         });
 
         f_pass_l.setOnClickListener(view -> {
-            startActivity(new Intent(Login.this,ForgotPass.class));
+            startActivity(new Intent(Login.this, ForgotPass.class));
         });
 
         sug_signup_l.setOnClickListener(view -> {
-            startActivity(new Intent(Login.this,SignUp.class));
+            startActivity(new Intent(Login.this, SignUp.class));
         });
     }
 }
