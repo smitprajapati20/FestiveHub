@@ -1,5 +1,6 @@
 package com.example.festivehub;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -11,7 +12,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class EventsActivity extends AppCompatActivity {
 
@@ -31,10 +31,14 @@ public class EventsActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.eventsRecyclerView);
         searchEditText = findViewById(R.id.searchEditText);
         categoryChipGroup = findViewById(R.id.categoryChipGroup);
-
         initData();
 
-        adapter = new EventAdapter(filteredList);
+        adapter = new EventAdapter(filteredList, event -> {
+            Intent intent = new Intent(EventsActivity.this, EventDetailActivity.class);
+            intent.putExtra("event", event);
+            startActivity(intent);
+        });
+        
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
 
@@ -56,7 +60,9 @@ public class EventsActivity extends AppCompatActivity {
                 selectedCategory = "All";
             } else {
                 Chip chip = findViewById(checkedIds.get(0));
-                selectedCategory = chip.getText().toString();
+                if (chip != null) {
+                    selectedCategory = chip.getText().toString();
+                }
             }
             filter(searchEditText.getText().toString());
         });

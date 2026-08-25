@@ -21,7 +21,7 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     TextView name_M;
-    Button logout_m, delete_m, profile_m, events_m;
+    Button profile_m, events_m;
     SQLiteDatabase db;
     SharedPreferences sp;
     RecyclerView bannerRecyclerView;
@@ -41,8 +41,6 @@ public class MainActivity extends AppCompatActivity {
         db.execSQL(userTable);
 
         name_M = findViewById(R.id.main_name);
-        logout_m = findViewById(R.id.logout);
-        delete_m = findViewById(R.id.delete_btn);
         profile_m = findViewById(R.id.profile);
         events_m = findViewById(R.id.events);
         bannerRecyclerView = findViewById(R.id.bannerRecyclerView);
